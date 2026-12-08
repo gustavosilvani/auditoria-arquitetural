@@ -142,6 +142,10 @@ Para instalar as três, todas de [mattpocock/skills](https://github.com/mattpoco
 npx skills add mattpocock/skills -s codebase-design -s grilling -s domain-modeling
 ```
 
+## Veja também
+
+[gustavosilvani/claude-code-padroes](https://github.com/gustavosilvani/claude-code-padroes): o `CLAUDE.md`, as regras, os padrões de back-end e front-end, as skills e os hooks que uso para trabalhar com o Claude Code em .NET + Angular. A auditoria acha o problema; os padrões ajudam a não criá-lo de novo.
+
 ## Créditos
 
 A lente de arquitetura (deletion test, locality, leverage, seams e o grilling depois do relatório) vem da skill `improve-codebase-architecture`, de [mattpocock/skills](https://github.com/mattpocock/skills).
