@@ -279,11 +279,15 @@ Avalie os cinco princípios com exemplos concretos:
 
 Para cada possível violação: mostre o trecho e a relação entre os módulos; explique qual mudança concreta fica difícil ou perigosa; diga se é violação real, indício ou preferência; proponha a menor correção. Evite criar interfaces, factories ou camadas sem necessidade demonstrável. Não faça checklist mecânico: módulo grande não viola SRP por si, e interface concreta não viola DIP por si.
 
+Confira as **pré-condições que um conversor, mapper ou fábrica assume e que outro ponto deveria garantir** (caso de LSP e de contrato implícito). Um mapeamento que acessa um campo como se fosse obrigatório — justificado por "o validador já recusa a ausência antes daqui" — depende de que **todo** chamador rode esse validador. Um endpoint de rascunho, preview ou pré-cálculo que pula o validador de contrato e reusa o mesmo mapper transforma o campo ausente em exceção de referência nula: um 500 não tratado no lugar de um 400 de validação. Liste os *call sites* de cada componente com pré-condição implícita e confirme que a garantia correspondente roda em todos.
+
 ### Etapa 4 — DDD e integridade do domínio
 
 Investigue: linguagem ubíqua; bounded contexts; entidades e identidade; value objects; aggregates e roots; onde as invariantes são protegidas; limites transacionais; domain events e integração entre contextos; application services e use cases; repositórios; acoplamento entre camadas; modelo anêmico com regras dispersas; regras em controllers, telas, hooks de ORM ou infraestrutura; conceitos duplicados entre contextos; documentação normativa que descreve regra antiga.
 
 Verifique se os aggregates protegem invariantes de verdade e se as operações atômicas estão dentro do limite transacional certo. Não exija DDD tático em CRUD simples. Não recomende microservices ou novos contextos por estética. Use os termos do glossário quando existir; respeite os ADRs ou explique por que a evidência justifica reconsiderá-los.
+
+Avalie a **completude das validações de valor**, não só a existência delas. Uma trava que confere que as partes **somam o total** (parcelas = valor total, débitos = créditos, rateio = 100%) precisa validar também **sinal e faixa** de cada parte: valores negativos que se equilibram (−1000 e −1000) ou fora do intervalo plausível atravessam uma checagem só de igualdade de agregação. E quando o mesmo dado é validado em mais de um ponto do servidor — pré-check de rascunho ou preview versus a validação autoritativa da gravação/emissão —, confirme se a validação mais branda é um **subconjunto declarado** da autoritativa. Duas validações do mesmo lado do servidor podem divergir em silêncio, e o caminho de rascunho acaba aceitando o que a operação final recusaria.
 
 ### Etapa 5 — Perfis, autenticação e autorização
 
@@ -297,6 +301,7 @@ Construa uma matriz de acesso com os perfis do código e as operações relevant
 - **IDOR/BOLA, sem amostragem.** Faça o inventário de **todos** os handlers que buscam, alteram ou excluem um objeto por id (no path, na query ou no corpo), inclusive downloads, streams e jobs disparados por id. Classifique cada um: protegido por mecanismo estrutural (filtro global de tenant, RLS, behavior que confere alcance), protegido por verificação manual no próprio handler, ou sem verificação. Os que dependem de verificação manual e os sem verificação são lidos até o ponto do filtro. Se o volume impedir ler todos, diga quantos foram lidos do total e quais ficaram de fora; nunca apresente amostra como cobertura completa.
 - Acesso administrativo, suporte e impersonação.
 - Revogação, expiração e atualização de permissões e sessões; contas desativadas; memberships revogados; claims desatualizadas.
+- **Invalidação real da sessão no logout e na troca de senha.** Confirme se o logout (e a troca ou reset de senha) revoga o token **no servidor** — denylist, versão de sessão, *security stamp*, sessão com estado — ou se apenas apaga o cookie do cliente. Teste o conceito: um token capturado continua válido depois do logout? Verifique em **leitura e em escrita** — um guard que só protege a escrita (ex.: conferência de contexto ou de unidade por requisição) pode mascarar a ausência de revogação, deixando as leituras abertas e dando a impressão de que a sessão foi encerrada.
 - **Todos os canais de acesso**, não só o login web: chaves de API, credenciais de integração, tokens de serviço, links públicos com token. Uma regra como "empresa desativada perde o acesso" precisa valer em cada canal.
 - Proteção contra força bruta por IP e por conta, sem virar oráculo de existência de conta.
 - Auditoria de operações privilegiadas.
